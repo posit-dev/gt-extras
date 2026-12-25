@@ -97,6 +97,45 @@ def gt_add_divider(
     ```
     """
 
+    valid_sides = {"right", "left", "top", "bottom", "all"}
+    if isinstance(sides, str):
+        if sides not in valid_sides:
+            raise ValueError(
+                f"`sides` must be one of {sorted(valid_sides)}; got {sides!r}."
+            )
+    elif isinstance(sides, list):
+        if not sides:
+            raise ValueError(
+                f"`sides` must be one of {sorted(valid_sides)}; got {sides!r}."
+            )
+        for side in sides:
+            if side not in valid_sides:
+                raise ValueError(
+                    f"`sides` must be one of {sorted(valid_sides)}; got {side!r}."
+                )
+    else:
+        raise TypeError("`sides` must be a string or a list of strings.")
+
+    valid_divider_styles = {"solid", "dashed", "dotted", "hidden", "double"}
+    if divider_style not in valid_divider_styles:
+        raise ValueError(
+            f"`divider_style` must be one of {sorted(valid_divider_styles)}; "
+            f"got {divider_style!r}."
+        )
+
+    if not isinstance(color, str):
+        raise TypeError("`color` must be a non-empty string.")
+    if not color.strip():
+        raise ValueError("`color` must be a non-empty string.")
+
+    if isinstance(weight, bool) or not isinstance(weight, int):
+        raise TypeError("`weight` must be a positive integer.")
+    if weight <= 0:
+        raise ValueError("`weight` must be a positive integer.")
+
+    if not isinstance(include_labels, bool):
+        raise TypeError("`include_labels` must be a boolean.")
+
     locations: list[Loc] = [loc.body(columns=columns)]
 
     if include_labels:

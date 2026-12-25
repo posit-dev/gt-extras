@@ -59,3 +59,44 @@ def test_gt_add_divider_multiple_sides(sample_gt):
     assert "border-bottom:" in html
     assert "border-right:" not in html
     assert "border-left:" not in html
+
+
+
+def test_gt_add_divider_invalid_sides(sample_gt):
+    with pytest.raises(ValueError, match="`sides` must be one of"):
+        gt_add_divider(sample_gt, columns="A", sides="diagonal")
+
+
+def test_gt_add_divider_invalid_sides_list(sample_gt):
+    with pytest.raises(ValueError, match="`sides` must be one of"):
+        gt_add_divider(sample_gt, columns="A", sides=["right", "diagonal"])
+
+
+def test_gt_add_divider_empty_sides_list(sample_gt):
+    with pytest.raises(ValueError, match="`sides` must be one of"):
+        gt_add_divider(sample_gt, columns="A", sides=[])
+
+
+def test_gt_add_divider_invalid_divider_style(sample_gt):
+    with pytest.raises(ValueError, match="`divider_style` must be one of"):
+        gt_add_divider(sample_gt, columns="A", divider_style="wavy")
+
+
+def test_gt_add_divider_empty_color(sample_gt):
+    with pytest.raises(ValueError, match="`color` must be a non-empty string"):
+        gt_add_divider(sample_gt, columns="A", color="")
+
+
+def test_gt_add_divider_zero_weight(sample_gt):
+    with pytest.raises(ValueError, match="`weight` must be a positive integer"):
+        gt_add_divider(sample_gt, columns="A", weight=0)
+
+
+def test_gt_add_divider_string_weight(sample_gt):
+    with pytest.raises(TypeError, match="`weight` must be a positive integer"):
+        gt_add_divider(sample_gt, columns="A", weight="2")
+
+
+def test_gt_add_divider_invalid_include_labels(sample_gt):
+    with pytest.raises(TypeError, match="`include_labels` must be a boolean"):
+        gt_add_divider(sample_gt, columns="A", include_labels="yes")
