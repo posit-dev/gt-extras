@@ -1,3 +1,5 @@
+from unittest.mock import MagicMock, patch
+
 import numpy as np
 import pandas as pd
 import polars as pl
@@ -291,11 +293,39 @@ def test_gt_combined_layout_save_incomplete(two_dfs):
         gt_combined.save()
 
 
-@pytest.mark.xfail(reason="Notebook target test not implemented yet")
-def test_gt_two_column_layout_notebook_target():
-    assert False
+def test_gt_two_column_layout_notebook_target(two_dfs):
+    df1, df2 = two_dfs
+    gt1 = GT(df1).tab_header(title="Left Table")
+    gt2 = GT(df2).tab_header(title="Right Table")
+
+    with patch("IPython.core.display.display_html") as mock_display_html:
+        gt_two_column_layout(gt1, gt2, target="notebook")
+
+    mock_display_html.assert_called_once()
+    args, kwargs = mock_display_html.call_args
+    html = args[0]
+    assert "Left Table" in html
+    assert "Right Table" in html
+    assert kwargs == {"raw": True, "metadata": {"text/html": {"isolated": True}}}
 
 
-@pytest.mark.xfail(reason="Browser target test not implemented yet")
-def test_gt_two_column_layout_browser_target():
-    assert False
+def test_gt_two_column_layout_browser_target(two_dfs):
+    df1, df2 = two_dfs
+    gt1 = GT(df1).tab_header(title="Left Table")
+    gt2 = GT(df2).tab_header(title="Right Table")
+    fake_server = MagicMock()
+    fake_server.server_port = 12345
+
+    with (
+        patch(
+            "gt_extras.formatting._create_temp_file_server",
+            return_value=fake_server,
+        ) as mock_create_server,
+        patch("gt_extras.formatting.webbrowser.open") as mock_open,
+    ):
+        gt_two_column_layout(gt1, gt2, target="browser")
+
+    mock_create_server.assert_called_once()
+    assert mock_create_server.call_args.args[0].name == "index.html"
+    mock_open.assert_called_once_with("http://127.0.0.1:12345/index.html")
+    fake_server.handle_request.assert_called_once_with()
