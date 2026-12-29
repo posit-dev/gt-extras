@@ -5,7 +5,7 @@ from typing import Literal
 from great_tables import GT
 from great_tables._tbl_data import SelectExpr, is_na
 
-from gt_extras._utils_column import _validate_and_get_single_column
+from gt_extras._utils_column import _is_row_selected, _validate_and_get_single_column
 
 __all__ = ["with_hyperlink", "with_tooltip", "gt_merge_stack"]
 
@@ -165,6 +165,7 @@ def gt_merge_stack(
     gt: GT,
     col1: SelectExpr,
     col2: SelectExpr,
+    rows: int | list[int] | None = None,
     font_size_main: int = 14,
     font_size_secondary: int = 10,
     font_weight_main: Literal["normal", "bold", "bolder", "lighter"] | int = "bold",
@@ -194,6 +195,9 @@ def gt_merge_stack(
 
     col2
         The column containing values to display in the bottom section of the stack.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     font_size_main
         The font size for the top section of the stack.
@@ -297,6 +301,8 @@ def gt_merge_stack(
     res = gt
 
     for i in range(len(gt._tbl_data)):
+        if not _is_row_selected(rows, i):
+            continue
         col1_val = col1_vals[i]
         col2_val = col2_vals[i]
 

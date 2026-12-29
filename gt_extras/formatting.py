@@ -20,6 +20,7 @@ __all__ = ["fmt_pct_extra", "gt_duplicate_column", "gt_two_column_layout"]
 def fmt_pct_extra(
     gt: GT,
     columns: SelectExpr,
+    rows: int | list[int] | None = None,
     scale: float = 100,
     threshold: float = 1.0,
     color: str = "grey",
@@ -41,6 +42,9 @@ def fmt_pct_extra(
 
     columns
         The columns containing numeric values to format as percentages.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     scale
         Multiplication factor to convert values to percentages. For some common cases:
@@ -112,7 +116,7 @@ def fmt_pct_extra(
             return f"{pct_value:.{decimals}f}%"
 
     res = gt
-    res = res.fmt(_fmt_pct_single_val, columns=columns)
+    res = res.fmt(_fmt_pct_single_val, columns=columns, rows=rows)
 
     return res
 

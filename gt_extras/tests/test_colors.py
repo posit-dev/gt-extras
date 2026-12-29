@@ -235,3 +235,18 @@ def test_gt_color_box_custom_domain(mini_gt):
     assert "background-color:#000000;" in html
     assert "background-color:#56a6da;" in html
     assert "background-color:#9e9e9e;" in html
+
+
+def test_gt_color_box_rows():
+    import pandas as pd
+    from great_tables import GT
+
+    from gt_extras import gt_color_box
+
+    def make():
+        return GT(pd.DataFrame({"num": [0.1111, 2.2222, 33.33]}))
+
+    default = gt_color_box(make(), columns="num").as_raw_html()
+    one = gt_color_box(make(), columns="num", rows=0).as_raw_html()
+    two = gt_color_box(make(), columns="num", rows=[0, 2]).as_raw_html()
+    assert one.count("<div") < two.count("<div") < default.count("<div")

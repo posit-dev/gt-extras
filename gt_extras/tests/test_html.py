@@ -222,3 +222,13 @@ def test_gt_merge_stack_custom_styles(sample_gt):
     assert html.count("color:blue;") == 4
     assert html.count("color:red;") == 4
     assert html.count("small-caps") == 0
+
+
+def test_gt_merge_stack_rows():
+    def make():
+        return GT(pd.DataFrame({"x": ["a", "b", "c"], "num": [0.1111, 2.2222, 33.33]}))
+
+    default = gt_merge_stack(make(), col1="x", col2="num").as_raw_html()
+    one = gt_merge_stack(make(), col1="x", col2="num", rows=0).as_raw_html()
+    two = gt_merge_stack(make(), col1="x", col2="num", rows=[0, 2]).as_raw_html()
+    assert one.count("<div") < two.count("<div") < default.count("<div")

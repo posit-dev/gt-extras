@@ -1420,3 +1420,19 @@ def test_gt_plt_donut_with_domain_expanded(mini_gt):
 def test_gt_plt_donut_non_numeric_column(mini_gt):
     with pytest.raises(TypeError, match="Invalid column type provided"):
         gt_plt_donut(gt=mini_gt, columns="char")
+
+
+def test_gt_plt_bar_rows():
+    import pandas as pd
+    from great_tables import GT
+
+    from gt_extras import gt_plt_bar
+
+    def make():
+        return GT(pd.DataFrame({"num": [0.1111, 2.2222, 33.33]}))
+
+    default = gt_plt_bar(make(), columns="num").as_raw_html()
+    assert default.count("<svg") == 3
+    assert gt_plt_bar(make(), columns="num", rows=0).as_raw_html().count("<svg") == 1
+    selected = gt_plt_bar(make(), columns="num", rows=[0, 2]).as_raw_html()
+    assert selected.count("<svg") == 2

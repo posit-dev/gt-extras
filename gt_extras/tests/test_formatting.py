@@ -299,3 +299,18 @@ def test_gt_two_column_layout_notebook_target():
 @pytest.mark.xfail(reason="Browser target test not implemented yet")
 def test_gt_two_column_layout_browser_target():
     assert False
+
+
+def test_fmt_pct_extra_rows():
+    import pandas as pd
+    from great_tables import GT
+
+    from gt_extras import fmt_pct_extra
+
+    def make():
+        return GT(pd.DataFrame({"num": [0.1111, 2.2222, 33.33]}))
+
+    default = fmt_pct_extra(make(), columns="num").as_raw_html()
+    assert "2.2222" not in default
+    selected = fmt_pct_extra(make(), columns="num", rows=0).as_raw_html()
+    assert "2.2222" in selected
