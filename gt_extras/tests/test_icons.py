@@ -272,3 +272,12 @@ def test_gt_fa_rank_change_invalid_neutral_range():
         ValueError, match="neutral_range must be a single number or a list"
     ):
         gt_fa_rank_change(gt, column="change", neutral_range="invalid").as_raw_html()  # type: ignore
+
+
+def test_gt_fa_rating_rows():
+    def make():
+        return GT(pd.DataFrame({"num": [0.1111, 2.2222, 33.33]}))
+
+    default = gt_fa_rating(make(), columns="num").as_raw_html()
+    selected = gt_fa_rating(make(), columns="num", rows=[0]).as_raw_html()
+    assert selected.count("<svg") < default.count("<svg")

@@ -31,6 +31,7 @@ from gt_extras._utils_color import _get_discrete_colors_from_palette
 from gt_extras._utils_column import (
     _format_numeric_text,
     _scale_numeric_column,
+    _is_row_selected,
     _validate_and_get_single_column,
 )
 
@@ -54,6 +55,7 @@ __all__ = [
 def gt_plt_bar(
     gt: GT,
     columns: SelectExpr = None,
+    rows: int | list[int] | None = None,
     fill: str = "purple",
     bar_height: float = 20,
     height: float = 30,
@@ -79,6 +81,9 @@ def gt_plt_bar(
     columns
         The columns to target. Can be a single column or a list of columns (by name or index).
         If `None`, the bar plot is applied to all numeric columns.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     fill
         The fill color for the bars.
@@ -208,6 +213,8 @@ def gt_plt_bar(
 
         # Apply the scaled value for each row, so the bar is proportional
         for i, scaled_val in enumerate(scaled_vals):
+            if not _is_row_selected(rows, i):
+                continue
             res = res.fmt(
                 lambda original_val, scaled_val=scaled_val: _make_bar(
                     original_val=original_val,
@@ -224,6 +231,7 @@ def gt_plt_bullet(
     gt: GT,
     data_column: SelectExpr,
     target_column: SelectExpr,
+    rows: int | list[int] | None = None,
     # target_value: int | None = None, # if this, let target_column be none?
     fill: str = "purple",
     bar_height: float = 20,
@@ -254,6 +262,9 @@ def gt_plt_bullet(
     target_column
         The column containing the target values to be displayed as vertical reference lines.
         This column will be automatically hidden from the returned table.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     fill
         The fill color for the horizontal bars representing actual values.
@@ -437,18 +448,19 @@ def gt_plt_bullet(
 
     # Apply the scaled value for each row, so the bar is proportional
     for i, scaled_val in enumerate(scaled_data_vals):
+        if not _is_row_selected(rows, i):
+            continue
         target_val = scaled_target_vals[i]
         original_target_val = target_col_vals[i]
 
         res = res.fmt(
-            lambda original_val,
-            scaled_val=scaled_val,
-            target_val=target_val,
-            original_target_val=original_target_val: _make_bullet_plot_svg(
-                original_val=original_val,
-                scaled_val=scaled_val,
-                target_val=target_val,
-                original_target_val=original_target_val,
+            lambda original_val, scaled_val=scaled_val, target_val=target_val, original_target_val=original_target_val: (
+                _make_bullet_plot_svg(
+                    original_val=original_val,
+                    scaled_val=scaled_val,
+                    target_val=target_val,
+                    original_target_val=original_target_val,
+                )
             ),
             columns=data_col_name,
             rows=[i],
@@ -463,6 +475,7 @@ def gt_plt_dot(
     gt: GT,
     category_col: SelectExpr,
     data_col: SelectExpr,
+    rows: int | list[int] | None = None,
     width: int = 120,
     height: int = 30,
     font_size: int = 16,
@@ -488,6 +501,9 @@ def gt_plt_dot(
 
     data_col
         The column containing numeric values that will determine the length of the horizontal bars.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     width
         The width of the SVG plot in pixels. You may need to increase this if your category labels
@@ -624,6 +640,8 @@ def gt_plt_dot(
     # Apply gt.fmt() to each row individually, so we can access the data_value for that row
     res = gt
     for i in range(len(data_table)):
+        if not _is_row_selected(rows, i):
+            continue
         data_val = scaled_data_vals[i]
         color_val = color_vals[i]
 
@@ -647,6 +665,7 @@ def gt_plt_conf_int(
     gt: GT,
     column: SelectExpr,
     ci_columns: SelectExpr = None,
+    rows: int | list[int] | None = None,
     ci: float = 0.95,
     width: float = 100,
     height: float = 30,
@@ -682,6 +701,9 @@ def gt_plt_conf_int(
     ci_columns
         Optional columns representing the left/right confidence intervals of your sample. If `None`,
         the confidence interval will be computed from the data in `column` using a t-distribution.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     ci
         The confidence level to use when computing the interval (if `ci_columns` is `None`).
@@ -932,6 +954,8 @@ def gt_plt_conf_int(
 
     res = gt
     for i in range(len(gt._tbl_data)):
+        if not _is_row_selected(rows, i):
+            continue
         c1 = c1_vals[i]
         c2 = c2_vals[i]
         mean = means[i]
@@ -963,6 +987,7 @@ def gt_plt_dumbbell(
     gt: GT,
     col1: SelectExpr,  # exactly 1 col
     col2: SelectExpr,  # exactly 1 col
+    rows: int | list[int] | None = None,
     label: str | None = None,
     width: float = 100,
     height: float = 30,
@@ -991,6 +1016,9 @@ def gt_plt_dumbbell(
 
     col2
         The column containing the second set of values to plot.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     label
         Optional label to replace the column name of `col1` in the output table. If `None`, the
@@ -1194,6 +1222,8 @@ def gt_plt_dumbbell(
     res = gt
 
     for i in range(len(gt._tbl_data)):
+        if not _is_row_selected(rows, i):
+            continue
         col1_value = col1_vals[i]
         col2_value = col2_vals[i]
 
@@ -1226,6 +1256,7 @@ def gt_plt_dumbbell(
 def gt_plt_donut(
     gt: GT,
     columns: SelectExpr = None,
+    rows: int | list[int] | None = None,
     fill: str = "purple",
     size: float = 30,
     stroke_color: str | None = None,
@@ -1251,6 +1282,9 @@ def gt_plt_donut(
     columns
         The columns to target. Can be a single column or a list of columns (by name or index).
         If `None`, the donut chart is applied to all numeric columns.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     fill
         The fill color for the donut chart segments.
@@ -1519,6 +1553,8 @@ def gt_plt_donut(
 
         # Apply the scaled value for each row, so the donut is proportional
         for i, scaled_val in enumerate(scaled_vals):
+            if not _is_row_selected(rows, i):
+                continue
             res = res.fmt(
                 lambda original_val, scaled_val=scaled_val: _make_pie_svg(
                     original_val=original_val,
@@ -1540,6 +1576,7 @@ def gt_plt_donut(
 def gt_plt_winloss(
     gt: GT,
     column: SelectExpr,
+    rows: int | list[int] | None = None,
     width: float = 80,
     height: float = 30,
     win_color: str = "blue",
@@ -1569,6 +1606,9 @@ def gt_plt_winloss(
         The column containing lists of win/loss/tie values. Each cell should contain a list where:
         `1` represents a win, `0` represents a loss, and `0.5` represents a tie.
         Values that are not listed above are skipped.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     width
         The width of the win/loss chart in pixels.
@@ -1782,6 +1822,7 @@ def gt_plt_winloss(
             spacing=spacing,
         ),
         columns=column,
+        rows=rows,
     )
 
     return res
@@ -1790,6 +1831,7 @@ def gt_plt_winloss(
 def gt_plt_bar_stack(
     gt: GT,
     column: SelectExpr,
+    rows: int | list[int] | None = None,
     labels: list[str] | None = None,
     width: float = 100,
     height: float = 30,
@@ -1815,6 +1857,9 @@ def gt_plt_bar_stack(
     column
         The column containing lists of numeric values to represent as stacked horizontal bars. Each
         cell should contain a list of numeric values.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     labels
         Optional labels for the bars. If provided, these labels will be displayed in the column
@@ -2042,6 +2087,7 @@ def gt_plt_bar_stack(
             scale_type=scale_type,
         ),
         columns=column,
+        rows=rows,
     )
 
     if labels is not None:
@@ -2060,6 +2106,7 @@ def gt_plt_bar_stack(
 def gt_plt_bar_pct(
     gt: GT,
     column: SelectExpr,
+    rows: int | list[int] | None = None,
     height: int = 16,
     width: int = 100,
     fill: str = "purple",
@@ -2087,6 +2134,9 @@ def gt_plt_bar_pct(
 
     column
         The column to target.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     height
         The height of the bar plot in pixels.
@@ -2308,6 +2358,8 @@ def gt_plt_bar_pct(
     res = gt
     # Apply the scaled value for each row, so the bar is proportional
     for i, scaled_val in enumerate(scaled_vals):
+        if not _is_row_selected(rows, i):
+            continue
         res = res.fmt(
             lambda _, scaled_val=scaled_val: _make_bar_pct(scaled_val=scaled_val),
             columns=column,

@@ -139,6 +139,7 @@ def fa_icon_repeat(
 def gt_fa_rating(
     gt: GT,
     columns: SelectExpr,
+    rows: int | list[int] | None = None,
     max_rating: int = 5,
     name: str = "star",
     primary_color: str = "gold",
@@ -160,6 +161,9 @@ def gt_fa_rating(
 
     columns
         One or more columns containing numeric rating values.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     max_rating
         The maximum rating value (number of total icons).
@@ -258,6 +262,7 @@ def gt_fa_rating(
     res = res.fmt(
         lambda x: _make_rating_html(x),
         columns=columns,
+        rows=rows,
     )
 
     return res
@@ -266,6 +271,7 @@ def gt_fa_rating(
 def gt_fa_rank_change(
     gt: GT,
     column: SelectExpr,
+    rows: int | list[int] | None = None,
     neutral_range: list[int] | int = [0],
     icon_type: Literal["angles", "arrow", "turn", "chevron", "caret"] = "angles",
     color_up: str = "green",
@@ -291,6 +297,9 @@ def gt_fa_rank_change(
 
     column
         The column containing numeric rank change values.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     neutral_range
         A single number or list of numbers defining the neutral range. If a single number,
@@ -451,6 +460,7 @@ def gt_fa_rank_change(
             max_text_width=max_text_width,
         ),
         columns=column,
+        rows=rows,
     )
 
     return res

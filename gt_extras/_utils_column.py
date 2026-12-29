@@ -147,3 +147,12 @@ def _format_numeric_text(value: float, num_decimals: int) -> str:
         return f"{value:.0f}"
     else:
         return f"{value:.{num_decimals}f}".rstrip("0").rstrip(".")
+
+
+def _is_row_selected(rows: int | list[int] | None, i: int) -> bool:
+    """Return whether row index `i` is selected by a `rows` argument."""
+    if rows is None:
+        return True
+    if isinstance(rows, int):
+        return i == rows
+    return i in rows

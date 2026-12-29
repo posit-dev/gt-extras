@@ -12,6 +12,7 @@ from great_tables._tbl_data import SelectExpr, is_na
 from gt_extras._utils_color import _get_palette
 from gt_extras._utils_column import (
     _scale_numeric_column,
+    _is_row_selected,
     _validate_and_get_single_column,
 )
 
@@ -419,6 +420,7 @@ def gt_hulk_col_numeric(
 def gt_color_box(
     gt: GT,
     columns: SelectExpr,
+    rows: int | list[int] | None = None,
     domain: list[int] | list[float] | None = None,
     palette: list[str] | str | None = None,
     alpha: float = 0.2,
@@ -442,6 +444,9 @@ def gt_color_box(
     columns
         The columns to target. Can be a single column or a list of columns (by name or index).
         If `None`, the coloring is applied to all columns.
+    rows
+        Which rows to apply the formatting to. This can be a single row index
+        or a list of row indices. By default (`None`), all rows are formatted.
 
     domain
         The range of values to map to the color palette. Should be a list of two values (min and
@@ -570,6 +575,8 @@ def gt_color_box(
 
         # Apply gt.fmt() to each row individually, so we can access the color_value for that row
         for i in range(len(data_table)):
+            if not _is_row_selected(rows, i):
+                continue
             color_val = color_vals[i]
 
             res = res.fmt(
