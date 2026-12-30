@@ -407,7 +407,7 @@ def gt_two_column_layout(
 
             # Extract class attribute
             class_match = re.search(r'class="([^"]*gt_title[^"]*)"', td_tag)
-            title_class = f"gt_table {class_match.group(1)}" if class_match else ""
+            title_class = class_match.group(1) if class_match else ""
 
             # Extract style attribute
             style_match = re.search(r'style="([^"]*)"', td_tag)
@@ -437,7 +437,7 @@ def gt_two_column_layout(
                 class_str = " ".join(
                     c for c in class_str.split() if c != "gt_bottom_border"
                 )
-                subtitle_class = f"gt_table {class_str}"
+                subtitle_class = class_str
 
             # Extract style attribute
             style_match = re.search(r'style="([^"]*)"', td_tag)
@@ -469,6 +469,7 @@ def gt_two_column_layout(
         <style>
         {header_data["style"]}
         </style>
+        <div class="gt_table" style="width: 100%;">
         """
 
         # Add title if it exists
@@ -489,6 +490,10 @@ def gt_two_column_layout(
                 {header_data["subtitle"]}
             </div>
             """
+
+        # The gt_table wrapper above sets the base font size, so the
+        # title's percentage font size matches a single table's title.
+        header_html += "</div>"
 
         # Remove headers from the two tables
         gt1_no_header = gt1.tab_header(title=None, subtitle=None)  # type: ignore
