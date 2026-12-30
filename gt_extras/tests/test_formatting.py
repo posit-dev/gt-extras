@@ -13,6 +13,20 @@ from gt_extras.formatting import (
 from gt_extras.tests.conftest import assert_rendered_body
 
 
+def test_gt_two_column_layout_title_font_size():
+    # Regression test for #155: the extracted title must be sized
+    # relative to the table font size, not the page font size.
+    gt1 = GT(pd.DataFrame({"x": [1]})).tab_header(
+        title="Title", subtitle="Subtitle"
+    )
+    gt2 = GT(pd.DataFrame({"y": [2]}))
+
+    html = gt_two_column_layout(gt1, gt2)._repr_html_()
+
+    assert '<div class="gt_table" style="width: 100%;">' in html
+    assert 'class="gt_table gt_heading' not in html
+
+
 def test_fmt_pct_extra_snap(snapshot, mini_gt):
     res = fmt_pct_extra(mini_gt, columns="num", scale=1, decimals=0)
     assert_rendered_body(snapshot, gt=res)
