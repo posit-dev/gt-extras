@@ -1420,3 +1420,17 @@ def test_gt_plt_donut_with_domain_expanded(mini_gt):
 def test_gt_plt_donut_non_numeric_column(mini_gt):
     with pytest.raises(TypeError, match="Invalid column type provided"):
         gt_plt_donut(gt=mini_gt, columns="char")
+
+
+def test_gt_plt_bar_pct_domain():
+    df = pd.DataFrame({"x": [0, 25, 50, 100]})
+    html = gt_plt_bar_pct(GT(df), "x", domain=[0, 50], labels=True).as_raw_html()
+    assert ">0%</text>" in html
+    assert ">50%</text>" in html
+    assert html.count(">100%</text>") == 2
+
+
+def test_gt_plt_bar_pct_domain_invalid():
+    df = pd.DataFrame({"x": [1, 2]})
+    with pytest.raises(ValueError, match="Domain must be a list of two numbers"):
+        gt_plt_bar_pct(GT(df), "x", domain=[50, 0])

@@ -2066,7 +2066,8 @@ def gt_plt_bar_pct(
     background: str = "#e1e1e1",
     autoscale: bool = True,
     labels: bool = False,
-    label_cutoff: float = 0.4,
+    label_cutoff: float = 0.4, 
+    domain: list[int] | list[float] | None = None,
     decimals: int = 1,
     font_style: Literal["oblique", "italic", "normal"] = "normal",
     font_size: int = 10,
@@ -2103,7 +2104,7 @@ def gt_plt_bar_pct(
     autoscale
         Indicates whether the function should automatically scale the values.
         If `True`, values will be divided by the column's maximum and multiplied by 100.
-        If `False`, the values are assumed to already be scaled appropriately.
+        If `False`, the values are assumed to already be scaled appropriately. If `domain` is provided as `[min, max]`, values are scaled relative to that domain, clamped to 0-100%, and `autoscale` is ignored.
 
     labels
         `True`/`False` logical representing if labels should be plotted. Defaults
@@ -2299,10 +2300,10 @@ def gt_plt_bar_pct(
 
     max_x = max(val for val in col_vals if _not_na(val, tbl_data))
 
-    scaled_vals = col_vals
-    if autoscale:
+    _ = None if domain is None or (len(domain) == 2 and domain[1] > domain[0]) else (_ for _ in ()).throw(ValueError("Domain must be a list of two numbers with domain[1] > domain[0].")); scaled_vals = col_vals
+    if domain is not None or autoscale:
         scaled_vals = [
-            val if _is_na(val, tbl_data) else (val / max_x * 100) for val in col_vals
+            val if _is_na(val, tbl_data) else (min(100, max(0, (val - domain[0]) / (domain[1] - domain[0]) * 100)) if domain is not None else val / max_x * 100) for val in col_vals
         ]
 
     res = gt
