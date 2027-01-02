@@ -2365,7 +2365,14 @@ def _compute_global_bounds(
     The padding on each side is ``padding_fraction`` of the value range,
     matching the scaling previously inlined in the plotting helpers.
     """
+    if not values:
+        return 0, 1
+    if any(not isinstance(val, (int, float)) for val in values):
+        raise ValueError('All values must be numeric.')
     data_min = min(values)
     data_max = max(values)
-    padding = (data_max - data_min) * padding_fraction
+    if data_max == data_min:
+        padding = max(abs(data_min) * padding_fraction, 1)
+    else:
+        padding = (data_max - data_min) * padding_fraction
     return data_min - padding, data_max + padding
