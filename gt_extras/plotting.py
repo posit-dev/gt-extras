@@ -921,14 +921,8 @@ def gt_plt_conf_int(
 
     # Compute a global range to ensure conf int bars align
     all_values = [val for val in [*means, *c1_vals, *c2_vals] if val is not None]
-    data_min = min(all_values)
-    data_max = max(all_values)
-    data_range = data_max - data_min
-
     # Add 10% padding on each side
-    padding = data_range * 0.1
-    global_min = data_min - padding
-    global_max = data_max + padding
+    global_min, global_max = _compute_global_bounds(all_values)
 
     res = gt
     for i in range(len(gt._tbl_data)):
@@ -1183,13 +1177,8 @@ def gt_plt_dumbbell(
         raise ValueError("Expected all entries to be numeric or None.")
 
     # Compute the global bounds for the column.
-    data_min = min(all_values)
-    data_max = max(all_values)
-    data_range = data_max - data_min
-
-    padding = data_range * 0.1  # Add 10% padding on each side
-    global_min = data_min - padding
-    global_max = data_max + padding
+    # Add 10% padding on each side
+    global_min, global_max = _compute_global_bounds(all_values)
 
     res = gt
 
@@ -2365,3 +2354,18 @@ def _make_bar_svg(
     ]
 
     return SVG(width=width, height=height, elements=elements)
+
+
+
+def _compute_global_bounds(
+    values: list[int | float], padding_fraction: float = 0.1
+) -> tuple[float, float]:
+    """Return padded (min, max) bounds spanning all values.
+
+    The padding on each side is ``padding_fraction`` of the value range,
+    matching the scaling previously inlined in the plotting helpers.
+    """
+    data_min = min(values)
+    data_max = max(values)
+    padding = (data_max - data_min) * padding_fraction
+    return data_min - padding, data_max + padding
